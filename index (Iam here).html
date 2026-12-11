@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معمل المبرمج الصغير | Little Programmer Lab</title>
+  <!-- استدعاء خط Cairo الأنيق من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. المتغيرات اللونية والأساسيات (Design Tokens & Base Styles)
+       ========================================================================== */
+    :root {
+      --bg-main: #070b14;
+      --bg-secondary: #0d1424;
+      --bg-card: rgba(17, 26, 46, 0.78);
+      --bg-card-solid: #111a2e;
+      --border-subtle: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --neon-cyan: #38bdf8;
+      --neon-cyan-glow: rgba(56, 189, 248, 0.35);
+      --neon-gold: #fbbf24;
+      --neon-gold-glow: rgba(251, 191, 36, 0.3);
+      --whatsapp-green: #25d366;
+      --whatsapp-dark: #128c7e;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.11) 0%, transparent 38%),
+        radial-gradient(circle at 85% 28%, rgba(251, 191, 36, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%);
+      min-height: 100vh;
+    }
+
+    /* شبكة هندسية خفيفة في الخلفية */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       2. شريط التنقل العلوي (Header / Navbar)
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px var(--neon-cyan-glow));
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #ffffff 30%, var(--neon-cyan) 75%, var(--neon-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--neon-gold);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--neon-cyan);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #04101d;
+      box-shadow: 0 4px 20px var(--neon-cyan-glow);
+    }
+
+    .btn-cyan:hover {
+      box-shadow: 0 6px 28px rgba(56, 189, 248, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1a1102;
+      box-shadow: 0 4px 18px var(--neon-gold-glow);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 6px 26px rgba(251, 191, 36, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: rgba(17, 26, 46, 0.7);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #1ea851, #25d366);
+      color: #041b0c;
+      box-shadow: 0 4px 20px rgba(37, 211, 102, 0.32);
+    }
+
+    .btn-whatsapp:hover {
+      box-shadow: 0 6px 28px rgba(37, 211, 102, 0.52);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       3. الواجهة الترحيبية (Hero Section)
+       ========================================================================== */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--neon-cyan);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-gold);
+      box-shadow: 0 0 10px var(--neon-gold);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .hero-emblem {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.35));
+    }
+
+    .hero h2 {
+      font-size: clamp(1.9rem, 4.5vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.3;
+      max-width: 820px;
+      margin: 0 auto 16px;
+    }
+
+    .hero h2 .highlight-cyan {
+      color: var(--neon-cyan);
+    }
+
+    .hero h2 .highlight-gold {
+      color: var(--neon-gold);
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--neon-gold);
+    }
+
+    .stat-box span {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       4. العناوين العامة للأقسام (Section Headers)
+       ========================================================================== */
+    section {
+      padding: 56px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      color: var(--neon-gold);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .section-head h3 {
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .section-head p {
+      color: var(--text-secondary);
+      max-width: 620px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    /* ==========================================================================
+       5. ركن "جرّب بنفسك" (Live Interactive Mini-Demos)
+       ========================================================================== */
+    .demos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .demo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold));
+    }
+
+    .demo-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+    }
+
+    .demo-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .demo-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon-cyan);
+      flex-shrink: 0;
+    }
+
+    .demo-header h4 {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .demo-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .form-select, .form-input, .form-textarea {
+      width: 100%;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-select:focus, .form-input:focus, .form-textarea:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    /* صندوق نتيجة مولد الأفكار */
+    .idea-output {
+      margin-top: 14px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .idea-output h5 {
+      color: var(--neon-gold);
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .idea-output p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .idea-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .mini-tag {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--neon-cyan);
+      font-weight: 700;
+    }
+
+    /* الأداة الثانية: مؤقت التركيز الدائري */
+    .timer-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 14px;
+    }
+
+    .timer-ring-box {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .timer-svg {
+      transform: rotate(-90deg);
+      width: 142px;
+      height: 142px;
+    }
+
+    .timer-bg-circle {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.15);
+      stroke-width: 9;
+    }
+
+    .timer-progress-circle {
+      fill: none;
+      stroke: var(--neon-cyan);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+    }
+
+    .timer-display {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-display strong {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .timer-display span {
+      font-size: 0.75rem;
+      color: var(--neon-gold);
+      font-weight: 700;
+    }
+
+    .timer-presets {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(7, 11, 20, 0.7);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .preset-btn.active, .preset-btn:hover {
+      border-color: var(--neon-gold);
+      color: var(--neon-gold);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .timer-controls .btn {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+    }
+
+    /* الأداة الثالثة: الاختبار المصغر */
+    .quiz-box {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--neon-gold);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .quiz-question {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: right;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(17, 26, 46, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--neon-cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .quiz-option.correct {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .quiz-option.wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    /* ==========================================================================
+       6. معرض الأعمال بنظام التصفية الذكي (Smart Portfolio)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .filter-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(251, 191, 36, 0.15));
+      border-color: var(--neon-cyan);
+      color: var(--text-primary);
+    }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+
+    .project-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--neon-gold);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .project-cat {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--neon-gold);
+      margin-bottom: 12px;
+    }
+
+    .project-card h4 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .project-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* ==========================================================================
+       7. مُكوِّن طلب المشروع الذكي المرتبط بالواتساب (Smart Project Builder)
+       ========================================================================== */
+    .builder-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .builder-group {
+      margin-bottom: 20px;
+    }
+
+    .builder-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 10px;
+      color: var(--neon-cyan);
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .type-chip {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: right;
+      transition: var(--transition);
+    }
+
+    .type-chip.selected {
+      border-color: var(--neon-gold);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--text-primary);
+    }
+
+    .features-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .feature-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .feature-check input {
+      accent-color: var(--neon-cyan);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .feature-check.checked {
+      border-color: var(--neon-cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text-primary);
+    }
+
+    .builder-inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .preview-panel {
+      background: rgba(7, 11, 20, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .preview-header span {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--neon-gold);
+    }
+
+    .whatsapp-preview-box {
+      background: #0b1815;
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 0.88rem;
+      color: #e2f8ec;
+      white-space: pre-line;
+      line-height: 1.75;
+      margin-bottom: 16px;
+      min-height: 185px;
+    }
+
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       8. مولّد بطاقة فكرتك القابلة للمشاركة (Idea Card Generator)
+       ========================================================================== */
+    .card-gen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .visual-idea-card {
+      background: linear-gradient(145deg, #0b1325 0%, #13223f 55%, #0a101d 100%);
+      border: 2px solid var(--neon-gold);
+      border-radius: 20px;
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(56, 189, 248, 0.12);
+      text-align: center;
+    }
+
+    .visual-idea-card::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .vic-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--neon-cyan);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .vic-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .vic-owner {
+      font-size: 0.95rem;
+      color: var(--neon-gold);
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .vic-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .card-gen-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* ==========================================================================
+       9. النافذة المنبثقة (Modal) والإشعارات (Toast) وزر الواتساب العائم
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      padding: 26px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.24s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      right: 24px;
+      background: #0f172a;
+      border: 1px solid var(--neon-cyan);
+      color: var(--text-primary);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: var(--transition);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .floating-wa {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      z-index: 950;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1ea851, #25d366);
+      color: #03190b;
+      font-weight: 900;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 28px rgba(37, 211, 102, 0.45);
+      transition: var(--transition);
+    }
+
+    .floating-wa:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    /* ==========================================================================
+       10. الفوتر (Footer)
+       ========================================================================== */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(5, 8, 15, 0.9);
+      padding: 32px 0;
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    footer p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .footer-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--neon-gold);
+      font-weight: 800;
+      font-size: 0.98rem;
+      direction: ltr;
+    }
+
+    /* ==========================================================================
+       11. التجاوب مع الشاشات المتوسطة والصغيرة (Responsive Design)
+       ========================================================================== */
+    @media (max-width: 992px) {
+      .demos-grid,
+      .portfolio-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .builder-container,
+      .card-gen-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+      .demos-grid,
+      .portfolio-grid,
+      .hero-stats,
+      .type-grid,
+      .builder-inputs-row {
+        grid-template-columns: 1fr;
+      }
+      .builder-container {
+        padding: 20px;
+      }
+      .floating-wa span {
+        display: none;
+      }
+      .floating-wa {
+        padding: 14px;
+        border-radius: 50%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       شريط التنقل العلوي (Navbar)
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <!-- شعار هندسي سداسي/ماسي SVG -->
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="#0d172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <polygon points="32,11 50,32 32,53 14,32" fill="rgba(56,189,248,0.12)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M25 27L19 32L25 37M39 27L45 32L39 37M34 24L30 40" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-text">
+          <h1>معمل المبرمج الصغير</h1>
+          <span>Little Programmer Lab</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#demos">جرّب الأدوات الحية</a>
+        <a href="#portfolio">معرض الأعمال</a>
+        <a href="#builder">اطلب مشروعك</a>
+        <a href="#card-generator">بطاقة فكرتك</a>
+      </nav>
+
+      <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%8A%D8%A7%20%D9%85%D8%A8%D8%B1%D9%85%D8%AC%20%D8%B5%D8%BA%D9%8A%D8%B1%D8%8C%20%D8%B2%D8%B1%D8%AA%20%D9%85%D8%B9%D9%85%D9%84%D9%83%20%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83." target="_blank" rel="noopener" class="btn btn-whatsapp">
+        <!-- أيقونة واتساب -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.45 1.32 4.95L2 22l5.2-1.36c1.45.79 3.1 1.21 4.83 1.21 5.52 0 10-4.48 10-10s-4.48-9.85-10-9.85zm5.83 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+        </svg>
+        <span>تواصل واتساب</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       الواجهة الترحيبية (Hero Section)
+       ======================================================================== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <span>منصة تفاعلية حيّة • جرّب البرمجة قبل أن تطلب</span>
+      </div>
+
+      <div class="hero-emblem">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="50,4 92,28 92,72 50,96 8,72 8,28" fill="#0d1526" stroke="#38bdf8" stroke-width="3"/>
+          <polygon points="50,16 80,50 50,84 20,50" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-width="2.2"/>
+          <circle cx="50" cy="50" r="6" fill="#38bdf8"/>
+          <path d="M36 42L27 50L36 58M64 42L73 50L64 58" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h2>
+        أُحوِّل أفكارك إلى <span class="highlight-cyan">تطبيقات تعليمية</span>
+        و<span class="highlight-gold">ألعاب وأدوات ويب تفاعلية</span> تعمل بسرعة على كل الأجهزة
+      </h2>
+
+      <p>
+        أهلاً بك في <strong>معمل المبرمج الصغير</strong> — مساحة تجريبية حقيقية تتيح لك اختبار الأدوات التفاعلية بنفسك، استكشاف نماذج الأعمال، وتصميم طلب مشروعك وإرساله مباشرة بضغطة زر.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#demos" class="btn btn-cyan">⚡ جرّب الأدوات الحية</a>
+        <a href="#builder" class="btn btn-gold">🛠️ صمّم طلب مشروعك</a>
+        <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%8A%D8%A7%20%D9%85%D8%A8%D8%B1%D9%85%D8%AC%20%D8%B5%D8%BA%D9%8A%D8%B1%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AC%D8%AF%D9%8A%D8%AF." target="_blank" rel="noopener" class="btn btn-outline">
+          💬 راسلني على واتساب
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-box">
+          <strong>100%</strong>
+          <span>متجاوب مع الموبايل والكمبيوتر</span>
+        </div>
+        <div class="stat-box">
+          <strong>3 أدوات</strong>
+          <span>تفاعلية شغالة للتجربة الفورية</span>
+        </div>
+        <div class="stat-box">
+          <strong>نشر سريع</strong>
+          <span>روابط جاهزة للمشاركة الفورية</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ركن "جرّب بنفسك" (Live Interactive Mini-Demos)
+       ======================================================================== -->
+  <section id="demos">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">LIVE PLAYGROUND • تجارب حية</span>
+        <h3>ركن «جرّب بنفسك» داخل المعمل</h3>
+        <p>اختبر 3 نماذج مصغرة توضّح أسلوب البرمجة، سرعة الاستجابة، والتفاعل البصري قبل طلب مشروعك.</p>
+      </div>
+
+      <div class="demos-grid">
+        <!-- الأداة 1: مولّد أفكار المشاريع الذكي -->
+        <div class="demo-card">
+          <div>
+            <div class="demo-header">
+              <div class="demo-icon">💡</div>
+              <h4>مُولِّد أفكار المشاريع الذكي</h4>
+            </div>
+            <p class="demo-desc">اختر المجال المستهدف وسأقترح لك فكرة تطبيق جاهزة للتنفيذ فوراً.</p>
+
+            <select id="ideaCategorySelect" class="form-select" aria-label="اختر مجال المشروع">
+              <option value="kids">تعليم أطفال وتأسيس</option>
+              <option value="games">ألعاب وتحديات تفاعلية</option>
+              <option value="tools">أدوات تنظيم ومتابعة</option>
+              <option value="business">صفحات أعمال وتعريف شخصي</option>
+            </select>
+
+            <button type="button" id="generateIdeaBtn" class="btn btn-cyan" style="width:100%; margin-top:10px;">
+              ✨ ولّد فكرة جديدة
+            </button>
+
+            <div class="idea-output" id="ideaOutputBox">
+              <h5 id="generatedIdeaTitle">مغامرة الحروف والأرقام الذكية</h5>
+              <p id="generatedIdeaDesc">تطبيق تفاعلي يعلّم الأطفال القراءة والحساب عبر بطاقات صوتية ونجوم تحفيزية.</p>
+              <div class="idea-tags" id="generatedIdeaTags">
+                <span class="mini-tag">واجهة أطفال</span>
+                <span class="mini-tag">نقاط ومكافآت</span>
+              </div>
+              <button type="button" id="useThisIdeaBtn" class="btn btn-gold" style="width:100%; padding:8px 12px; font-size:0.86rem;">
+                🚀 اطلب تنفيذ هذه الفكرة
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- الأداة 2: مؤقت التحدي والتركيز التفاعلي -->
+        <div class="demo-card">
+          <div>
+            <div class="demo-header">
+              <div class="demo-icon">⏱️</div>
+              <h4>مؤقت التحدي والتركيز</h4>
+            </div>
+            <p class="demo-desc">نموذج لمؤقتات الاختبارات والأنشطة الصفية بحلقة تقدم بصرية دقيقة.</p>
+
+            <div class="timer-wrapper">
+              <div class="timer-presets">
+                <button type="button" class="preset-btn active" data-seconds="15">15 ث</button>
+                <button type="button" class="preset-btn" data-seconds="30">30 ث</button>
+                <button type="button" class="preset-btn" data-seconds="60">60 ث</button>
+              </div>
+
+              <div class="timer-ring-box">
+                <svg class="timer-svg" viewBox="0 0 140 140">
+                  <circle class="timer-bg-circle" cx="70" cy="70" r="60"></circle>
+                  <circle id="timerProgressCircle" class="timer-progress-circle" cx="70" cy="70" r="60"></circle>
+                </svg>
+                <div class="timer-display">
+                  <strong id="timerText">00:15</strong>
+                  <span id="timerStatus">جاهز للبدء</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" id="timerStartBtn" class="btn btn-cyan">▶ بدء</button>
+            <button type="button" id="timerPauseBtn" class="btn btn-outline">⏸ إيقاف</button>
+            <button type="button" id="timerResetBtn" class="btn btn-outline">↺ إعادة</button>
+          </div>
+        </div>
+
+        <!-- الأداة 3: اختبار تفاعلي مصغر -->
+        <div class="demo-card">
+          <div>
+            <div class="demo-header">
+              <div class="demo-icon">🎯</div>
+              <h4>اختبار تفاعلي مصغّر</h4>
+            </div>
+            <p class="demo-desc">جرّب نظام الأسئلة الفورية وحساب الدرجات الذي أصممه للمعلمين والطلاب.</p>
+          </div>
+
+          <div class="quiz-box" id="quizContainer">
+            <!-- يتم ملؤه ديناميكياً عبر JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       معرض الأعمال بنظام التصفية الذكي (Smart Portfolio Filter)
+       ======================================================================== -->
+  <section id="portfolio">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">SMART PORTFOLIO • نماذج مختارة</span>
+        <h3>معرض الأعمال والأفكار الجاهزة</h3>
+        <p>صفِّ المشاريع حسب الفئة واستعرض تفاصيل كل فكرة أو اطلب نسخة مخصصة باسمك وهويتك.</p>
+      </div>
+
+      <div class="filter-bar">
+        <button type="button" class="filter-btn active" data-filter="all">الكل (6)</button>
+        <button type="button" class="filter-btn" data-filter="edu">منصات تعليمية</button>
+        <button type="button" class="filter-btn" data-filter="games">ألعاب تفاعلية</button>
+        <button type="button" class="filter-btn" data-filter="tools">أدوات ذكية</button>
+      </div>
+
+      <div class="portfolio-grid" id="portfolioGrid">
+        <!-- بطاقة 1 -->
+        <article class="project-card" data-category="edu">
+          <div>
+            <span class="project-cat">منصات تعليمية</span>
+            <h4>منصة الاختبارات الذكية للمعلمين</h4>
+            <p>تطبيق ويب يتيح إنشاء اختبارات إلكترونية بمؤقت زمني وتصحيح تلقائي وشهادة تقدير فورية للطالب.</p>
+          </div>
+          <div class="project-footer">
+            <span class="mini-tag">تصحيح فوري</span>
+            <button type="button" class="btn btn-outline" style="padding:7px 14px; font-size:0.84rem;"
+              onclick="openProjectModal('منصة الاختبارات الذكية للمعلمين', 'منصات تعليمية', 'تطبيق متكامل للمعلمين والمدربين لعرض الأسئلة مع مؤقت زمني، حساب الدرجات تلقائياً، ومنح الطالب بطاقة تهنئة باسمه عند النجاح.', ['مؤقت لكل سؤال أو للاختبار كاملاً', 'يعمل بسلاسة على الموبايل بدون تحميل', 'إمكانية مشاركة الرابط مع الطلاب فوراً'])">
+              معاينة الفكرة
+            </button>
+          </div>
+        </article>
+
+        <!-- بطاقة 2 -->
+        <article class="project-card" data-category="games">
+          <div>
+            <span class="project-cat">ألعاب تفاعلية</span>
+            <h4>تحدي الذاكرة والسرعة البصرية</h4>
+            <p>لعبة تفاعلية لتنشيط التركيز تعتمد على مطابقة الرموز والألوان ضمن مستويات متدرجة الصعوبة.</p>
+          </div>
+          <div class="project-footer">
+            <span class="mini-tag">تفاعل باللمس</span>
+            <button type="button" class="btn btn-outline" style="padding:7px 14px; font-size:0.84rem;"
+              onclick="openProjectModal('تحدي الذاكرة والسرعة البصرية', 'ألعاب تفاعلية', 'لعبة ممتعة للأطفال والكبار تساعد على تقوية الذاكرة وسرعة الملاحظة مع عداد للحركات وأفضل رقم قياسي.', ['3 مستويات صعوبة متدرجة', 'مؤثرات بصرية جذابة بدون ثقل', 'دعم كامل للّمس على الهواتف'])">
+              معاينة الفكرة
+            </button>
+          </div>
+        </article>
+
+        <!-- بطاقة 3 -->
+        <article class="project-card" data-category="tools">
+          <div>
+            <span class="project-cat">أدوات ذكية</span>
+            <h4>مُنظِّم المهام وجدول المذاكرة</h4>
+            <p>أداة عملية لتقسيم المهام اليومية مع مؤقت تركيز ونسبة إنجاز مرئية تحفّز على الاستمرار.</p>
+          </div>
+          <div class="project-footer">
+            <span class="mini-tag">حفظ تلقائي</span>
+            <button type="button" class="btn btn-outline" style="padding:7px 14px; font-size:0.84rem;"
+              onclick="openProjectModal('مُنظِّم المهام وجدول المذاكرة', 'أدوات ذكية', 'تطبيق خفيف وسريع لترتيب أولويات اليوم ومتابعة الإنجاز مع حفظ البيانات محلياً في المتصفح دون فقدانها.', ['حفظ تلقائي للمهام في المتصفح', 'شريط تقدم بصري لنسبة الإنجاز', 'تصميم مريح للعين للاستخدام اليومي'])">
+              معاينة الفكرة
+            </button>
+          </div>
+        </article>
+
+        <!-- بطاقة 4 -->
+        <article class="project-card" data-category="edu">
+          <div>
+            <span class="project-cat">منصات تعليمية</span>
+            <h4>معمل جدول الضرب التفاعلي</h4>
+            <p>تدريب بصري وتفاعلي للأطفال لإتقان جدول الضرب عبر تحديات سريعة ونجوم مكافأة.</p>
+          </div>
+          <div class="project-footer">
+            <span class="mini-tag">تعليم ممتع</span>
+            <button type="button" class="btn btn-outline" style="padding:7px 14px; font-size:0.84rem;"
+              onclick="openProjectModal('معمل جدول الضرب التفاعلي', 'منصات تعليمية', 'يحوّل حفظ جدول الضرب إلى مغامرة شيقة حيث يختار الطفل الجدول المطلوب ويخوض جولات سريعة لتجميع النجوم.', ['اختيار جدول محدد أو مراجعة شاملة', 'تشجيع بصري عند الإجابات الصحيحة', 'مناسب للمدارس وأولياء الأمور'])">
+              معاينة الفكرة
+            </button>
+          </div>
+        </article>
+
+        <!-- بطاقة 5 -->
+        <article class="project-card" data-category="games">
+          <div>
+            <span class="project-cat">ألعاب تفاعلية</span>
+            <h4>سباق الكلمات والحروف العربية</h4>
+            <p>لعبة تعليمية ترفيهية لتكوين الكلمات الصحيحة قبل انتهاء الوقت لزيادة الحصيلة اللغوية.</p>
+          </div>
+          <div class="project-footer">
+            <span class="mini-tag">عربي 100%</span>
+            <button type="button" class="btn btn-outline" style="padding:7px 14px; font-size:0.84rem;"
+              onclick="openProjectModal('سباق الكلمات والحروف العربية', 'ألعاب تفاعلية', 'تحدي ممتع لتركيب الكلمات العربية من حروف مبعثرة مع تلميحات ذكية ونظام نقاط تنافسي.', ['خط عربي واضح ومريح للقراءة', 'نظام تلميحات عند الحاجة', 'مثالي للمسابقات الطلابية'])">
+              معاينة الفكرة
+            </button>
+          </div>
+        </article>
+
+        <!-- بطاقة 6 -->
+        <article class="project-card" data-category="tools">
+          <div>
+            <span class="project-cat">أدوات ذكية</span>
+            <h4>بوابة الأعمال والتواصل السريع</h4>
+            <p>صفحة تعريفية احترافية لعرض الخدمات والأعمال مع نموذج طلب ذكي مربوط بالواتساب مباشرة.</p>
+          </div>
+          <div class="project-footer">
+            <span class="mini-tag">ربط واتساب</span>
+            <button type="button" class="btn btn-outline" style="padding:7px 14px; font-size:0.84rem;"
+              onclick="openProjectModal('بوابة الأعمال والتواصل السريع', 'أدوات ذكية', 'واجهة عصرية لأصحاب المشاريع والمدربين تعرض خدماتهم بوضوح وتحوّل الزوار إلى عملاء عبر رسائل واتساب منظمة.', ['هوية بصرية مخصصة لكل عميل', 'سرعة تحميل فائقة على كل الأجهزة', 'رابط مباشر جاهز للنشر والمشاركة'])">
+              معاينة الفكرة
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       مُكوِّن طلب المشروع الذكي المرتبط بالواتساب (Smart Project Builder)
+       ======================================================================== -->
+  <section id="builder">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">SMART PROJECT BUILDER • اطلب تطبيقك</span>
+        <h3>مُكوِّن طلب المشروع الذكي</h3>
+        <p>حدّد نوع التطبيق والمزايا التي تريدها، وسيجهّز المعمل رسالة منظمة لإرسالها مباشرة عبر واتساب.</p>
+      </div>
+
+      <div class="builder-container">
+        <!-- جانب الاختيارات -->
+        <div>
+          <div class="builder-group">
+            <label class="builder-label">1. اختر نوع التطبيق المطلوب:</label>
+            <div class="type-grid" id="projectTypeGrid">
+              <button type="button" class="type-chip selected" data-type="منصة / تطبيق تعليمي">📚 منصة / تطبيق تعليمي</button>
+              <button type="button" class="type-chip" data-type="لعبة تفاعلية">🎮 لعبة تفاعلية</button>
+              <button type="button" class="type-chip" data-type="أداة / نظام متابعة">⚙️ أداة / نظام متابعة</button>
+              <button type="button" class="type-chip" data-type="صفحة أعمال تعريفية">🌐 صفحة أعمال تعريفية</button>
+            </div>
+          </div>
+
+          <div class="builder-group">
+            <label class="builder-label">2. اختر المزايا المطلوبة في المشروع:</label>
+            <div class="features-grid" id="featuresGrid">
+              <label class="feature-check checked">
+                <input type="checkbox" value="اختبارات تفاعلية وتصحيح فوري" checked />
+                <span>اختبارات تفاعلية</span>
+              </label>
+              <label class="feature-check">
+                <input type="checkbox" value="مؤقتات وتحديات زمنية" />
+                <span>مؤقتات وتحديات</span>
+              </label>
+              <label class="feature-check">
+                <input type="checkbox" value="لوحة متابعة وحفظ بيانات" />
+                <span>لوحة متابعة وحفظ</span>
+              </label>
+              <label class="feature-check">
+                <input type="checkbox" value="دعم العربية والإنجليزية" />
+                <span>دعم العربية والإنجليزية</span>
+              </label>
+              <label class="feature-check checked">
+                <input type="checkbox" value="تصميم متجاوب للموبايل والكمبيوتر" checked />
+                <span>تصميم متجاوب للموبايل</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="builder-group builder-inputs-row">
+            <div>
+              <label class="builder-label" for="clientNameInput">3. اسمك الكريم:</label>
+              <input type="text" id="clientNameInput" class="form-input" placeholder="مثال: أ. محمد أحمد" />
+            </div>
+            <div>
+              <label class="builder-label" for="projectIdeaInput">4. فكرة أو اسم المشروع باختصار:</label>
+              <input type="text" id="projectIdeaInput" class="form-input" placeholder="مثال: تطبيق اختبارات علوم للصف الخامس" />
+            </div>
+          </div>
+        </div>
+
+        <!-- جانب المعاينة والإرسال -->
+        <div class="preview-panel">
+          <div>
+            <div class="preview-header">
+              <span>📩 معاينة رسالة الواتساب الجاهزة</span>
+              <small style="color: var(--text-muted);">مباشر إلى 01030828266</small>
+            </div>
+            <div class="whatsapp-preview-box" id="whatsappPreviewBox"></div>
+          </div>
+
+          <div class="preview-actions">
+            <a id="sendWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.45 1.32 4.95L2 22l5.2-1.36c1.45.79 3.1 1.21 4.83 1.21 5.52 0 10-4.48 10-10s-4.48-9.85-10-9.85zm5.83 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+              </svg>
+              <span>إرسال الطلب عبر واتساب</span>
+            </a>
+
+            <button type="button" id="copyPhoneBtn" class="btn btn-outline">
+              📋 نسخ رقم الواتساب (01030828266)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       مولّد بطاقة فكرتك القابلة للمشاركة (Idea Card Generator)
+       ======================================================================== -->
+  <section id="card-generator">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">SHAREABLE IDEA CARD • لمسة إبداعية</span>
+        <h3>مُولِّد بطاقة فكرتك القابلة للمشاركة</h3>
+        <p>اكتب اسم فكرتك واسمك، واحصل على بطاقة تصميمية أنيقة بتوقيع «المبرمج الصغير» يمكنك تحميلها كصورة PNG أو مشاركتها.</p>
+      </div>
+
+      <div class="card-gen-grid">
+        <div>
+          <div class="builder-group">
+            <label class="builder-label" for="cardIdeaInput">عنوان فكرتك أو مشروعك القادم:</label>
+            <input type="text" id="cardIdeaInput" class="form-input" maxlength="55" placeholder="مثال: أكاديمية الأبطال لتعلم البرمجة" />
+          </div>
+
+          <div class="builder-group">
+            <label class="builder-label" for="cardAuthorInput">صاحب الفكرة (اسمك):</label>
+            <input type="text" id="cardAuthorInput" class="form-input" maxlength="35" placeholder="مثال: سارة محمود" />
+          </div>
+
+          <div class="card-gen-actions">
+            <button type="button" id="downloadCardPngBtn" class="btn btn-gold">
+              🖼️ تحميل البطاقة كصورة PNG
+            </button>
+            <button type="button" id="copyCardTextBtn" class="btn btn-outline">
+              📤 نسخ نص البطاقة للمشاركة
+            </button>
+          </div>
+        </div>
+
+        <!-- المعاينة الحية للبطاقة -->
+        <div>
+          <div class="visual-idea-card" id="visualIdeaCard">
+            <span class="vic-badge">💎 بطاقة فكرة مشروع رقمي</span>
+            <div class="vic-title" id="previewCardTitle">أكاديمية الأبطال لتعلم البرمجة</div>
+            <div class="vic-owner" id="previewCardAuthor">فكرة: سارة محمود</div>
+            <div class="vic-footer">
+              <span>تم التصميم في: <strong>معمل المبرمج الصغير</strong> • 01030828266</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       الفوتر (Footer)
+       ======================================================================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-brand">
+        <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="#0d172a" stroke="#38bdf8" stroke-width="3"/>
+          <polygon points="32,12 49,32 32,52 15,32" stroke="#fbbf24" stroke-width="2.5"/>
+        </svg>
+        <span>معمل المبرمج الصغير | Little Programmer Lab</span>
+      </div>
+      <p>تصميم وتطوير: المبرمج الصغير — تطبيقات تعليمية، ألعاب تفاعلية، وأدوات ويب عصرية.</p>
+      <a href="https://wa.me/201030828266" target="_blank" rel="noopener" class="footer-phone">
+        📱 01030828266
+      </a>
+    </div>
+  </footer>
+
+  <!-- زر واتساب عائم (Floating WhatsApp Button) -->
+  <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%8A%D8%A7%20%D9%85%D8%A8%D8%B1%D9%85%D8%AC%20%D8%B5%D8%BA%D9%8A%D8%B1%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83%20%D9%85%D9%86%20%D8%AE%D9%84%D8%A7%D9%84%20%D9%85%D8%B9%D9%85%D9%84%D9%83%20%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A." target="_blank" rel="noopener" class="floating-wa" aria-label="تواصل واتساب">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.45 1.32 4.95L2 22l5.2-1.36c1.45.79 3.1 1.21 4.83 1.21 5.52 0 10-4.48 10-10s-4.48-9.85-10-9.85zm5.83 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+    </svg>
+    <span>تواصل واتساب</span>
+  </a>
+
+  <!-- نافذة منبثقة لمعاينة تفاصيل المشروع (Modal) -->
+  <div class="modal-backdrop" id="projectModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="إغلاق">✕</button>
+      <span class="project-cat" id="modalCategory">الفئة</span>
+      <h4 id="modalTitle" style="font-size:1.3rem; font-weight:900; margin-bottom:10px;">عنوان المشروع</h4>
+      <p id="modalDesc" style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:14px;"></p>
+      <ul id="modalFeaturesList" style="padding-right:20px; color:var(--text-primary); font-size:0.9rem; margin-bottom:20px; line-height:1.9;"></ul>
+      <button type="button" id="modalRequestBtn" class="btn btn-gold" style="width:100%;">
+        🚀 اطلب نسخة مخصصة من هذا المشروع
+      </button>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق (Toast Notification) -->
+  <div class="toast" id="toastBox">تم النسخ بنجاح!</div>
+
+  <!-- ========================================================================
+       البرمجة والتفاعل (JavaScript Logic)
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       دالة إظهار الإشعارات السريعة (Toast) ونسخ النصوص بأمان
+       ------------------------------------------------------------------------ */
+    function showToast(message) {
+      const toast = document.getElementById('toastBox');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('تعذّر النسخ التلقائي، يمكنك النسخ يدوياً.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /* ------------------------------------------------------------------------
+       1. منطق مُولِّد أفكار المشاريع الذكي (Idea Generator Demo)
+       ------------------------------------------------------------------------ */
+    const ideasDatabase = {
+      kids: [
+        {
+          title: 'مغامرة الحروف والأرقام الذكية',
+          desc: 'تطبيق تفاعلي يعلّم الأطفال القراءة والحساب عبر بطاقات ملونة ونجوم تحفيزية.',
+          tags: ['واجهة أطفال', 'نقاط ومكافآت'],
+          builderType: 'منصة / تطبيق تعليمي'
+        },
+        {
+          title: 'حديقة الحيوانات الناطقة التفاعلية',
+          desc: 'تطبيق تعريفي للأطفال لاستكشاف أسماء الحيوانات وأصواتها وبيئتها بطريقة ممتعة.',
+          tags: ['صور ورسوم', 'اختبار قصير'],
+          builderType: 'منصة / تطبيق تعليمي'
+        },
+        {
+          title: 'بطل جدول الضرب الصغير',
+          desc: 'تحديات سريعة في جدول الضرب تمنح الطفل أوسمة ذهبية عند كل مستوى يجتازه.',
+          tags: ['حساب ذهني', 'أوسمة تشجيعية'],
+          builderType: 'منصة / تطبيق تعليمي'
+        }
+      ],
+      games: [
+        {
+          title: 'تحدي الذاكرة الماسية',
+          desc: 'لعبة تركيز لقلب البطاقات المتشابهة في أقل عدد من المحاولات وبمؤقت زمني.',
+          tags: ['مؤقت تحدي', 'مستويات متعددة'],
+          builderType: 'لعبة تفاعلية'
+        },
+        {
+          title: 'سباق العباقرة السريع',
+          desc: 'مسابقة أسئلة معلومات عامة بنظام الجولات السريعة وحساب النقاط الفوري.',
+          tags: ['أسئلة متنوعة', 'لوحة نتائج'],
+          builderType: 'لعبة تفاعلية'
+        },
+        {
+          title: 'لغز الكلمة المفقودة',
+          desc: 'لعبة ترتيب الحروف لاكتشاف الكلمة الصحيحة قبل انتهاء عداد الثواني.',
+          tags: ['تفاعل باللمس', 'تلميحات ذكية'],
+          builderType: 'لعبة تفاعلية'
+        }
+      ],
+      tools: [
+        {
+          title: 'مُخطِّط المذاكرة والمهام اليومية',
+          desc: 'أداة ذكية لتنظيم جدول الدراسة اليومي مع مؤقت تركيز وشريط نسبة الإنجاز.',
+          tags: ['حفظ تلقائي', 'مؤقت تركيز'],
+          builderType: 'أداة / نظام متابعة'
+        },
+        {
+          title: 'حاسبة الدرجات والتقديرات للمعلمين',
+          desc: 'أداة سريعة لحساب مجموع الطلاب ونسب النجاح وتصدير ملخص منظم فوراً.',
+          tags: ['دقة وسرعة', 'واجهة بسيطة'],
+          builderType: 'أداة / نظام متابعة'
+        },
+        {
+          title: 'لوحة متابعة العادات الإيجابية',
+          desc: 'تطبيق لمتابعة الالتزام اليومي بالقراءة أو الرياضة مع عداد أيام متواصلة.',
+          tags: ['تحفيز يومي', 'تصميم مريح'],
+          builderType: 'أداة / نظام متابعة'
+        }
+      ],
+      business: [
+        {
+          title: 'بوابة المعلم والمدرب الرقمية',
+          desc: 'صفحة شخصية أنيقة لعرض الدورات، نماذج الاختبارات، وزر حجز مباشر عبر واتساب.',
+          tags: ['هوية احترافية', 'ربط واتساب'],
+          builderType: 'صفحة أعمال تعريفية'
+        },
+        {
+          title: 'معرض أعمال وخدمات تفاعلي',
+          desc: 'موقع تعريفي عصري يعرض مشاريعك مع نموذج طلب ذكي يجهّز تفاصيل العميل.',
+          tags: ['متجاوب بالكامل', 'سرعة عالية'],
+          builderType: 'صفحة أعمال تعريفية'
+        }
+      ]
+    };
+
+    let currentGeneratedIdea = ideasDatabase.kids[0];
+
+    document.getElementById('generateIdeaBtn').addEventListener('click', () => {
+      const cat = document.getElementById('ideaCategorySelect').value;
+      const list = ideasDatabase[cat] || ideasDatabase.kids;
+      let nextIdea = list[Math.floor(Math.random() * list.length)];
+      if (list.length > 1 && nextIdea.title === currentGeneratedIdea.title) {
+        nextIdea = list[(list.indexOf(nextIdea) + 1) % list.length];
+      }
+      currentGeneratedIdea = nextIdea;
+
+      document.getElementById('generatedIdeaTitle').textContent = nextIdea.title;
+      document.getElementById('generatedIdeaDesc').textContent = nextIdea.desc;
+      const tagsBox = document.getElementById('generatedIdeaTags');
+      tagsBox.innerHTML = nextIdea.tags.map(t => `<span class="mini-tag">${t}</span>`).join('');
+    });
+
+    document.getElementById('useThisIdeaBtn').addEventListener('click', () => {
+      selectProjectTypeByName(currentGeneratedIdea.builderType);
+      document.getElementById('projectIdeaInput').value = currentGeneratedIdea.title;
+      updateWhatsappPreview();
+      document.getElementById('builder').scrollIntoView({ behavior: 'smooth' });
+      showToast('تم نقل الفكرة إلى مُكوِّن الطلب بالأسفل!');
+    });
+
+    /* ------------------------------------------------------------------------
+       2. منطق مؤقت التحدي والتركيز التفاعلي (Circular Timer Demo)
+       ------------------------------------------------------------------------ */
+    let timerTotal = 15;
+    let timerRemaining = 15;
+    let timerInterval = null;
+    const circleCircumference = 377; // 2 * PI * 60
+
+    const timerTextEl = document.getElementById('timerText');
+    const timerStatusEl = document.getElementById('timerStatus');
+    const progressCircleEl = document.getElementById('timerProgressCircle');
+
+    function renderTimerUI() {
+      const mins = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const secs = String(timerRemaining % 60).padStart(2, '0');
+      timerTextEl.textContent = `${mins}:${secs}`;
+
+      const fraction = timerTotal > 0 ? timerRemaining / timerTotal : 0;
+      const offset = circleCircumference * (1 - fraction);
+      progressCircleEl.style.strokeDashoffset = offset;
+
+      if (timerRemaining <= 5 && timerRemaining > 0) {
+        progressCircleEl.style.stroke = '#fbbf24';
+      } else if (timerRemaining === 0) {
+        progressCircleEl.style.stroke = '#22c55e';
+      } else {
+        progressCircleEl.style.stroke = '#38bdf8';
+      }
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        timerTotal = parseInt(btn.dataset.seconds, 10);
+        timerRemaining = timerTotal;
+        timerStatusEl.textContent = 'جاهز للبدء';
+        renderTimerUI();
+      });
+    });
+
+    document.getElementById('timerStartBtn').addEventListener('click', () => {
+      if (timerInterval) return;
+      if (timerRemaining === 0) timerRemaining = timerTotal;
+      timerStatusEl.textContent = 'قيد التشغيل...';
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining--;
+          renderTimerUI();
+        }
+        if (timerRemaining === 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerStatusEl.textContent = 'انتهى الوقت! 🎉';
+          showToast('⏱️ انتهى مؤقت التحدي بنجاح!');
+        }
+      }, 1000);
+    });
+
+    document.getElementById('timerPauseBtn').addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStatusEl.textContent = 'متوقف مؤقتاً';
+      }
+    });
+
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemaining = timerTotal;
+      timerStatusEl.textContent = 'جاهز للبدء';
+      renderTimerUI();
+    });
+
+    renderTimerUI();
+
+    /* ------------------------------------------------------------------------
+       3. منطق الاختبار التفاعلي المصغر (Mini Quiz Demo)
+       ------------------------------------------------------------------------ */
+    const quizQuestions = [
+      {
+        q: 'ما أهم ميزة تجعل التطبيق التعليمي محبوباً للطلاب؟',
+        options: ['التفاعل الفوري والبساطة', 'كثرة النصوص الطويلة', 'بطء التحميل'],
+        correct: 0
+      },
+      {
+        q: 'كيف يعمل تطبيق الويب المصمم في معمل المبرمج الصغير؟',
+        options: ['على الكمبيوتر فقط', 'على الموبايل والكمبيوتر معاً', 'يحتاج تثبيتاً معقداً'],
+        correct: 1
+      },
+      {
+        q: 'ما فائدة ربط التطبيق بزر واتساب ذكي؟',
+        options: ['تسهيل تواصل العملاء فوراً', 'تغيير ألوان الشاشة', 'إغلاق المتصفح'],
+        correct: 0
+      }
+    ];
+
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderQuiz() {
+      const box = document.getElementById('quizContainer');
+      if (quizIdx >= quizQuestions.length) {
+        box.innerHTML = `
+          <div style="text-align:center; padding:12px 0;">
+            <div style="font-size:2rem; margin-bottom:6px;">🏆</div>
+            <h5 style="color:var(--neon-gold); font-size:1.08rem; font-weight:900; margin-bottom:6px;">
+              أحسنت! نتيجتك ${quizScore} من ${quizQuestions.length}
+            </h5>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px;">
+              هكذا تظهر نتائج الطلاب فور انتهاء الاختبار مع إمكانية إضافة شهادة باسم الطالب.
+            </p>
+            <button type="button" class="btn btn-cyan" style="width:100%; padding:8px;" onclick="restartQuiz()">
+              ↺ إعادة الاختبار
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = quizQuestions[quizIdx];
+      quizAnswered = false;
+      box.innerHTML = `
+        <div>
+          <div class="quiz-meta">
+            <span>السؤال ${quizIdx + 1} من ${quizQuestions.length}</span>
+            <span>النقاط: ${quizScore}</span>
+          </div>
+          <div class="quiz-question">${item.q}</div>
+          <div class="quiz-options">
+            ${item.options.map((opt, idx) => `
+              <button type="button" class="quiz-option" onclick="answerQuiz(${idx}, this)">${opt}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.answerQuiz = function(selectedIdx, btnEl) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = quizQuestions[quizIdx];
+      const allBtns = document.querySelectorAll('#quizContainer .quiz-option');
+
+      if (selectedIdx === item.correct) {
+        btnEl.classList.add('correct');
+        quizScore++;
+      } else {
+        btnEl.classList.add('wrong');
+        if (allBtns[item.correct]) allBtns[item.correct].classList.add('correct');
+      }
+
+      setTimeout(() => {
+        quizIdx++;
+        renderQuiz();
+      }, 850);
+    };
+
+    window.restartQuiz = function() {
+      quizIdx = 0;
+      quizScore = 0;
+      renderQuiz();
+    };
+
+    renderQuiz();
+
+    /* ------------------------------------------------------------------------
+       4. منطق تصفية معرض الأعمال والنافذة المنبثقة (Portfolio & Modal)
+       ------------------------------------------------------------------------ */
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+
+        document.querySelectorAll('.project-card').forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    let currentModalProjectTitle = '';
+    const projectModal = document.getElementById('projectModal');
+
+    window.openProjectModal = function(title, category, desc, features) {
+      currentModalProjectTitle = title;
+      document.getElementById('modalCategory').textContent = category;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('modalFeaturesList').innerHTML = features.map(f => `<li>${f}</li>`).join('');
+      projectModal.classList.add('open');
+    };
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      projectModal.classList.remove('open');
+    });
+
+    projectModal.addEventListener('click', (e) => {
+      if (e.target === projectModal) projectModal.classList.remove('open');
+    });
+
+    document.getElementById('modalRequestBtn').addEventListener('click', () => {
+      projectModal.classList.remove('open');
+      document.getElementById('projectIdeaInput').value = `نسخة مخصصة من: ${currentModalProjectTitle}`;
+      updateWhatsappPreview();
+      document.getElementById('builder').scrollIntoView({ behavior: 'smooth' });
+      showToast('تم تجهيز طلب المشروع في النموذج!');
+    });
+
+    /* ------------------------------------------------------------------------
+       5. منطق مُكوِّن طلب المشروع الذكي المرتبط بالواتساب (01030828266)
+       ------------------------------------------------------------------------ */
+    let selectedProjectType = 'منصة / تطبيق تعليمي';
+
+    function selectProjectTypeByName(typeName) {
+      selectedProjectType = typeName;
+      document.querySelectorAll('.type-chip').forEach(chip => {
+        chip.classList.toggle('selected', chip.dataset.type === typeName);
+      });
+    }
+
+    document.querySelectorAll('.type-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        selectProjectTypeByName(chip.dataset.type);
+        updateWhatsappPreview();
+      });
+    });
+
+    document.querySelectorAll('#featuresGrid .feature-check input').forEach(chk => {
+      chk.addEventListener('change', () => {
+        chk.parentElement.classList.toggle('checked', chk.checked);
+        updateWhatsappPreview();
+      });
+    });
+
+    document.getElementById('clientNameInput').addEventListener('input', updateWhatsappPreview);
+    document.getElementById('projectIdeaInput').addEventListener('input', updateWhatsappPreview);
+
+    function updateWhatsappPreview() {
+      const clientName = document.getElementById('clientNameInput').value.trim() || 'زائر من الموقع';
+      const ideaSummary = document.getElementById('projectIdeaInput').value.trim() || 'لم يُحدد بعد (أرغب في اقتراح مناسب)';
+
+      const checkedFeatures = Array.from(document.querySelectorAll('#featuresGrid input:checked'))
+        .map(el => `• ${el.value}`);
+
+      const featuresText = checkedFeatures.length > 0 ? checkedFeatures.join('\n') : '• حسب الاتفاق';
+
+      const message =
+`السلام عليكم يا مبرمج صغير 👋
+أود طلب تصميم مشروع جديد من خلال معملك التفاعلي:
+
+👤 الاسم: ${clientName}
+📌 نوع التطبيق: ${selectedProjectType}
+💡 فكرة المشروع: ${ideaSummary}
+✨ المزايا المطلوبة:
+${featuresText}
+
+في انتظار تواصلك لبدء التنفيذ!`;
+
+      document.getElementById('whatsappPreviewBox').textContent = message;
+      const waUrl = `https://wa.me/201030828266?text=${encodeURIComponent(message)}`;
+      document.getElementById('sendWhatsappBtn').href = waUrl;
+    }
+
+    document.getElementById('copyPhoneBtn').addEventListener('click', () => {
+      copyTextSafe('01030828266', '📋 تم نسخ رقم الواتساب: 01030828266');
+    });
+
+    updateWhatsappPreview();
+
+    /* ------------------------------------------------------------------------
+       6. منطق مولّد بطاقة فكرتك القابلة للمشاركة وتحميلها كصورة PNG
+       ------------------------------------------------------------------------ */
+    const cardIdeaInput = document.getElementById('cardIdeaInput');
+    const cardAuthorInput = document.getElementById('cardAuthorInput');
+    const previewCardTitle = document.getElementById('previewCardTitle');
+    const previewCardAuthor = document.getElementById('previewCardAuthor');
+
+    function syncIdeaCard() {
+      const titleVal = cardIdeaInput.value.trim() || 'أكاديمية الأبطال لتعلم البرمجة';
+      const authorVal = cardAuthorInput.value.trim() || 'سارة محمود';
+      previewCardTitle.textContent = titleVal;
+      previewCardAuthor.textContent = `فكرة: ${authorVal}`;
+    }
+
+    cardIdeaInput.addEventListener('input', syncIdeaCard);
+    cardAuthorInput.addEventListener('input', syncIdeaCard);
+
+    document.getElementById('copyCardTextBtn').addEventListener('click', () => {
+      const titleVal = previewCardTitle.textContent;
+      const authorVal = previewCardAuthor.textContent;
+      const shareText = `💎 بطاقة فكرة مشروع رقمي\n🚀 "${titleVal}"\n✍️ ${authorVal}\n🛠️ تم التصميم في: معمل المبرمج الصغير (واتساب: 01030828266)`;
+      copyTextSafe(shareText, '📤 تم نسخ نص البطاقة لمشاركته!');
+    });
+
+    document.getElementById('downloadCardPngBtn').addEventListener('click', () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 500;
+        const ctx = canvas.getContext('2d');
+
+        // خلفية متدرجة داكنة أنيقة
+        const grad = ctx.createLinearGradient(0, 0, 900, 500);
+        grad.addColorStop(0, '#091122');
+        grad.addColorStop(0.55, '#132444');
+        grad.addColorStop(1, '#070c18');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 900, 500);
+
+        // إطار ذهبي خارجي وإطار سماوي داخلي
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, 864, 464);
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(34, 34, 832, 432);
+
+        // النصوص العربية داخل البطاقة
+        ctx.textAlign = 'center';
+        ctx.direction = 'rtl';
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 24px Cairo, sans-serif';
+        ctx.fillText('💎 بطاقة فكرة مشروع رقمي', 450, 110);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 40px Cairo, sans-serif';
+        ctx.fillText(previewCardTitle.textContent, 450, 225);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 28px Cairo, sans-serif';
+        ctx.fillText(previewCardAuthor.textContent, 450, 305);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(160, 365);
+        ctx.lineTo(740, 365);
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 22px Cairo, sans-serif';
+        ctx.fillText('معمل المبرمج الصغير • واتساب: 01030828266', 450, 420);
+
+        const link = document.createElement('a');
+        link.download = 'idea-card-little-programmer.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('🖼️ تم تحميل بطاقة فكرتك كصورة PNG!');
+      } catch (e) {
+        showToast('حدث خطأ أثناء إنشاء الصورة، جرّب نسخ النص.');
+      }
+    });
+  </script>
+</body>
+</html>
